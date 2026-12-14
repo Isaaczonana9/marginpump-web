@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MarginPump · Overnight audit for gas stations and c-stores</title>
+<meta name="description" content="MarginPump audits your gas station every night: cash drawer, supplier invoices, fuel contract and inventory. You get what to fix by 6:30&nbsp;am.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5/600.css">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230B1F33'/%3E%3Cpath d='M10 23V9h6.6a5 5 0 0 1 0 10H13.5' stroke='%23F5A623' stroke-width='3.2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --navy:#0B1F33;
+  --navy-2:#132C45;
+  --ink:#0B1F33;
+  --ink-2:#4A5A6B;
+  --ink-3:#7D8A98;
+  --line:#E4E8ED;
+  --bg:#FFFFFF;
+  --bg-2:#F6F8FA;
+  --amber:#F5A623;
+  --red:#C2412D;
+  --red-bg:#FDF1EE;
+  --amber-bg:#FFF6E5;
+  --amber-ink:#8A5A00;
+  --green:#16805A;
+  --green-bg:#EAF6F0;
+  --f:"Inter",-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.6 var(--f);-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01"}
+a{color:inherit;text-decoration:none}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px;border-radius:6px}
+.wrap{max-width:1140px;margin:0 auto;padding:0 32px}
+.btn{display:inline-flex;align-items:center;justify-content:center;font:500 15px/1 var(--f);padding:13px 20px;border-radius:8px;border:1px solid transparent;cursor:pointer;transition:background .15s}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:var(--navy-2)}
+.btn-secondary{background:#fff;color:var(--ink);border-color:var(--line)}
+.btn-secondary:hover{border-color:#C9D1DA}
+.num{font-variant-numeric:tabular-nums}
+
+/* nav */
+.nav{display:flex;align-items:center;justify-content:space-between;height:72px;border-bottom:1px solid var(--line)}
+.logo{display:flex;align-items:center;gap:10px;font:600 17px var(--f);letter-spacing:-.2px}
+.nav-r{display:flex;align-items:center;gap:28px;font-size:14.5px;color:var(--ink-2)}
+.nav-r a:hover{color:var(--ink)}
+.lang{background:none;border:0;font:500 14.5px var(--f);color:var(--ink-2);cursor:pointer;padding:0}
+.nav .btn{padding:10px 16px;font-size:14.5px}
+
+/* hero */
+.hero{padding:88px 0 0;text-align:center}
+.pill{display:inline-flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-2);border:1px solid var(--line);border-radius:999px;padding:6px 14px 6px 10px;margin-bottom:28px}
+.pill i{width:7px;height:7px;border-radius:50%;background:var(--green)}
+h1{font:600 clamp(38px,5.2vw,60px)/1.08 var(--f);letter-spacing:-.035em;margin:0 auto 22px;max-width:15ch}
+.lede{font-size:19px;color:var(--ink-2);max-width:52ch;margin:0 auto 36px;line-height:1.55}
+.ctas{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+
+/* product window */
+.shot{margin:72px auto 0;max-width:1000px;position:relative}
+.shot::before{content:"";position:absolute;inset:40% -40px -40px;background:var(--bg-2);border-radius:24px;z-index:-1}
+.app{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 1px 2px rgba(11,31,51,.04),0 24px 48px -24px rgba(11,31,51,.18);text-align:left;overflow:hidden;display:grid;grid-template-columns:200px 1fr}
+.side{background:var(--bg-2);border-right:1px solid var(--line);padding:18px 14px;font-size:13px}
+.side .logo{font-size:14px;margin:0 6px 22px}
+.side p{margin:0 6px 8px;font-size:11.5px;color:var(--ink-3);font-weight:500}
+.side a{display:flex;justify-content:space-between;padding:7px 8px;border-radius:6px;color:var(--ink-2);margin-bottom:2px}
+.side a.on{background:#fff;color:var(--ink);font-weight:500;box-shadow:0 0 0 1px var(--line)}
+.side a span{font-size:11.5px;color:var(--ink-3)}
+.main{padding:22px 26px 26px}
+.main-h{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.main-h b{font-weight:600;font-size:16px;letter-spacing:-.2px}
+.main-h small{color:var(--ink-3);font-size:12.5px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:10px;margin-bottom:18px}
+.kpi{padding:13px 15px;border-right:1px solid var(--line)}
+.kpi:last-child{border-right:0}
+.kpi small{display:block;font-size:11.5px;color:var(--ink-3);margin-bottom:3px}
+.kpi b{font-weight:600;font-size:19px;letter-spacing:-.3px}
+.kpi em{font-style:normal;font-size:11.5px;margin-left:6px}
+.up{color:var(--green)}.dn{color:var(--red)}
+.cols{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}
+.card{border:1px solid var(--line);border-radius:10px}
+.card-h{padding:11px 14px;border-bottom:1px solid var(--line);font-size:12.5px;font-weight:600;display:flex;justify-content:space-between}
+.card-h span{font-weight:400;color:var(--ink-3)}
+.find{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px 14px;border-bottom:1px solid var(--line);font-size:12.5px}
+.find:last-child{border-bottom:0}
+.sev{font-size:10.5px;font-weight:600;padding:3px 7px;border-radius:4px}
+.sev.h{background:var(--red-bg);color:var(--red)}
+.sev.m{background:var(--amber-bg);color:var(--amber-ink)}
+.sev.l{background:var(--green-bg);color:var(--green)}
+.find b{font-weight:600;font-size:12.5px}
+.chart{padding:12px 14px 8px}
+.chart svg{width:100%;height:auto;display:block}
+.legend{display:flex;gap:14px;font-size:11px;color:var(--ink-3);padding:0 14px 12px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:5px;vertical-align:0}
+
+/* features */
+section{padding:112px 0}
+.sec-h{max-width:600px;margin-bottom:56px}
+h2{font:600 clamp(30px,3.4vw,40px)/1.15 var(--f);letter-spacing:-.03em;margin:0 0 14px}
+.sec-h p{color:var(--ink-2);font-size:17.5px;margin:0}
+.feats{display:grid;grid-template-columns:repeat(4,1fr);gap:40px}
+.feat svg{margin-bottom:18px}
+.feat h3{font:600 16px/1.4 var(--f);margin:0 0 6px;letter-spacing:-.1px}
+.feat p{margin:0;color:var(--ink-2);font-size:15px}
+
+/* pilot */
+.pilot{background:var(--bg-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pilot-g{display:grid;grid-template-columns:1fr 1.15fr;gap:80px;align-items:center}
+.big{font:600 clamp(56px,6.5vw,76px)/1 var(--f);letter-spacing:-.04em;margin:28px 0 8px}
+.big-l{color:var(--ink-2);font-size:15.5px}
+.rows{background:#fff;border:1px solid var(--line);border-radius:12px}
+.row{display:grid;grid-template-columns:1fr 90px;gap:16px;padding:16px 20px;border-bottom:1px solid var(--line);font-size:15px;align-items:center}
+.row:last-child{border-bottom:0}
+.row b{text-align:right;font-weight:600}
+.bar{grid-column:1/-1;height:4px;background:var(--bg-2);border-radius:2px;margin-top:-6px}
+.bar span{display:block;height:4px;border-radius:2px;background:var(--navy)}
+.note{font-size:13px;color:var(--ink-3);margin-top:14px}
+
+/* calculator */
+.calc{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.calc-in{padding:40px}
+.calc-out{padding:40px;background:var(--navy);color:#fff;display:flex;flex-direction:column;justify-content:center}
+.field{margin-bottom:30px}
+.field label{display:flex;justify-content:space-between;font-size:15px;font-weight:500;margin-bottom:10px}
+.field output{font-weight:600}
+input[type=range]{width:100%;accent-color:var(--navy)}
+.calc-in p{margin:0;color:var(--ink-3);font-size:13.5px}
+.calc-out small{color:rgba(255,255,255,.65);font-size:14px}
+.calc-out .v{font:600 clamp(40px,4.6vw,54px)/1.1 var(--f);letter-spacing:-.035em;margin:8px 0 6px}
+.calc-out .y{color:rgba(255,255,255,.75);font-size:15px}
+.calc-out .btn{margin-top:28px;align-self:flex-start;background:#fff;color:var(--navy)}
+
+/* cta */
+.cta{text-align:center;padding:120px 0}
+.cta h2{font-size:clamp(32px,4vw,46px);margin-bottom:14px}
+.cta p{color:var(--ink-2);font-size:17.5px;margin:0 0 32px}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--ink-3)}
+footer .wrap{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;padding-top:26px;padding-bottom:26px;gap:14px 20px}
+
+@media (max-width:900px){
+  .app{grid-template-columns:1fr}.side{display:none}
+  .cols,.pilot-g,.calc{grid-template-columns:1fr}
+  .pilot-g{gap:40px}
+  .feats{grid-template-columns:1fr 1fr}
+  .nav-r a:not(.btn){display:none}
+  section{padding:80px 0}
+}
+@media (max-width:560px){
+  .wrap{padding:0 20px}
+  .hero{padding-top:56px}
+  .kpis{grid-template-columns:1fr 1fr}.kpi:nth-child(2){border-right:0}.kpi:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .feats{grid-template-columns:1fr;gap:32px}
+  .calc-in,.calc-out{padding:28px}
+  .main{padding:16px}
+  .nav .btn{display:none}
+}
+
+/* dark hero */
+.top{background:var(--navy);color:#fff;position:relative;overflow:hidden}
+.top::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:56px 56px;mask-image:radial-gradient(ellipse at 70% 30%,#000 10%,transparent 70%);-webkit-mask-image:radial-gradient(ellipse at 70% 30%,#000 10%,transparent 70%)}
+.top .nav{border-bottom-color:rgba(255,255,255,.1);position:relative}
+.top .nav-r,.top .lang{color:rgba(255,255,255,.7)}
+.top .nav-r a:hover{color:#fff}
+.top .logo{color:#fff}
+.top .btn-primary{background:var(--amber);color:var(--navy)}
+.top .btn-primary:hover{background:#FFB940}
+.top .btn-secondary{background:transparent;color:#fff;border-color:rgba(255,255,255,.25)}
+.top .btn-secondary:hover{border-color:rgba(255,255,255,.55)}
+.hero2{display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center;padding:80px 0 96px;position:relative}
+.top .pill{border-color:rgba(255,255,255,.18);color:rgba(255,255,255,.75)}
+.top .pill i{background:#3DDC97}
+.hero2 h1{margin:0 0 22px;max-width:none;text-align:left;font-size:clamp(38px,4.6vw,58px)}
+.hero2 h1 span{color:var(--amber)}
+.hero2 .lede{margin:0 0 32px;text-align:left;color:rgba(255,255,255,.72);max-width:46ch}
+.hero2 .ctas{justify-content:flex-start}
+.small-step{margin-top:22px;font-size:14px;color:rgba(255,255,255,.6);display:flex;gap:10px;align-items:flex-start;max-width:44ch}
+.small-step svg{flex:none;margin-top:3px}
+.visual{position:relative;min-height:470px}
+.visual .app{color:var(--ink);grid-template-columns:1fr;position:absolute;right:0;top:0;width:100%;max-width:540px;box-shadow:0 40px 80px -30px rgba(0,0,0,.6)}
+.visual .main{padding:18px 20px 20px}
+.visual .kpis{grid-template-columns:repeat(4,1fr)}
+.visual .kpi{padding:10px 12px}
+.visual .kpi b{font-size:16px}
+.phone{position:absolute;left:-64px;bottom:-64px;width:232px;background:#E9E2D8;border:9px solid #111C28;border-radius:32px;padding:14px 10px 16px;box-shadow:0 40px 70px -25px rgba(0,0,0,.7);z-index:2}
+.wa-h{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:600;color:#0B1F33;padding:0 4px 10px}
+.wa-h svg{flex:none}
+.bub{background:#fff;border-radius:10px 10px 10px 3px;padding:10px 11px;font-size:11.5px;line-height:1.45;color:#0B1F33;box-shadow:0 1px 1px rgba(0,0,0,.06)}
+.bub p{margin:0 0 5px}.bub .t{font-weight:600}.bub .r{color:var(--red)}
+.bub time{display:block;text-align:right;font-size:10px;color:#8A9099}
+.att{margin-top:7px;background:#fff;border-radius:10px;padding:8px 10px;font-size:11px;color:#0B1F33;display:flex;gap:8px;align-items:center}
+.att i{width:20px;height:25px;border-radius:3px;background:var(--red);color:#fff;font:600 8px/25px var(--f);text-align:center;font-style:normal}
+/* steps */
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;counter-reset:s}
+.steps li{padding:30px;border-right:1px solid var(--line);counter-increment:s}
+.steps li:last-child{border-right:0}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;font-size:13px;font-weight:600;margin-bottom:18px}
+.steps h3{font:600 16.5px/1.35 var(--f);margin:0 0 6px}
+.steps p{margin:0;color:var(--ink-2);font-size:15px}
+.steps em{display:block;font-style:normal;margin-top:12px;font-size:13.5px;color:var(--ink-3)}
+/* distributors */
+.dist{display:grid;grid-template-columns:1.1fr .9fr;gap:64px;align-items:center;background:var(--navy);color:#fff;border-radius:18px;padding:56px}
+.dist h2{color:#fff}
+.dist p{color:rgba(255,255,255,.72);font-size:17px;margin:0 0 24px}
+.dist ul{list-style:none;margin:0;padding:0}
+.dist li{padding:14px 0;border-top:1px solid rgba(255,255,255,.12);font-size:15.5px;display:flex;gap:12px}
+.dist li svg{flex:none;margin-top:4px}
+.dist .btn{background:var(--amber);color:var(--navy)}
+/* footer + dialogs */
+footer .links{display:flex;gap:22px;flex-wrap:wrap}
+footer button{background:none;border:0;font:inherit;color:inherit;cursor:pointer;padding:0}
+footer button:hover{color:var(--ink)}
+dialog{border:0;border-radius:14px;padding:0;max-width:640px;width:calc(100% - 40px);box-shadow:0 30px 80px rgba(11,31,51,.35)}
+dialog::backdrop{background:rgba(11,31,51,.55)}
+.dlg{padding:36px 36px 28px;font-size:15px;color:var(--ink-2);max-height:80vh;overflow:auto}
+.dlg h3{color:var(--ink);font:600 22px var(--f);margin:0 0 6px;letter-spacing:-.02em}
+.dlg h4{color:var(--ink);font:600 15px var(--f);margin:20px 0 4px}
+.dlg p{margin:0 0 8px}
+.dlg .btn{margin-top:18px}
+@media (max-width:900px){
+  .hero2,.dist{grid-template-columns:1fr}
+  .visual{min-height:0;padding-bottom:40px}
+  .visual .app{position:relative}
+  .phone{left:auto;right:10px;bottom:-10px;width:210px}
+  .steps{grid-template-columns:1fr}.steps li{border-right:0;border-bottom:1px solid var(--line)}
+  .dist{padding:36px 28px;gap:28px}
+}
+@media (max-width:560px){
+  .visual .kpis{grid-template-columns:1fr 1fr}
+  .phone{position:relative;right:auto;bottom:auto;margin:-60px 0 0 auto;width:220px}
+  .visual{padding-bottom:0}
+}
+</style>
+</head>
+<body>
+
+<div class="top">
+<div class="wrap">
+  <nav class="nav" aria-label="Main">
+    <a class="logo" href="#">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#F5A623"/><path d="M10 23V9h6.6a5 5 0 0 1 0 10H13.5" stroke="#0B1F33" stroke-width="3.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      MarginPump
+    </a>
+    <div class="nav-r">
+      <a href="#how" data-i18n="n1">How it works</a>
+      <a href="#results" data-i18n="n2">Results</a>
+      <a href="#distributors" data-i18n="n5">Distributors</a>
+      <button class="lang" id="lang" type="button">Español</button>
+      <a class="btn btn-primary" href="#contact" data-i18n="n4">Get a diagnosis</a>
+    </div>
+  </nav>
+
+  <div class="hero2">
+    <div>
+      <span class="pill"><i></i><span data-i18n="pill">Live at two branded stations in Miami</span></span>
+      <h1 data-i18n="h1">Two stations. <span><b data-c="total" style="font-weight:inherit">$11,282</b> a month</span> in margin nobody was seeing.</h1>
+      <p class="lede" data-i18n="lede">MarginPump audits your cash drawer, supplier invoices, fuel contract and inventory every night. You get what to fix on WhatsApp by 6:30&nbsp;am.</p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="#contact" data-i18n="c1">Get a free diagnosis</a>
+        <a class="btn btn-secondary" href="#results" data-i18n="c2">See what we found</a>
+      </div>
+      <p class="small-step"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3DDC97" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="ss">Start without giving access to anything: send us one day of reports and we reply in 24 hours.</span></p>
+    </div>
+
+    <div class="visual" id="product">
+      <div class="app" role="img" aria-label="MarginPump daily review screen">
+        <div class="main">
+          <div class="main-h"><b data-i18n="m0">Daily review · Station 1</b><small data-i18n="m1">Sat, Dec 12</small></div>
+          <div class="kpis">
+            <div class="kpi"><small data-i18n="k1">Store sales</small><b class="num">$4,281</b></div>
+            <div class="kpi"><small data-i18n="k2">Customers</small><b class="num">449</b></div>
+            <div class="kpi"><small data-i18n="k3">Fuel gallons</small><b class="num">2,123</b></div>
+            <div class="kpi"><small data-i18n="k4">Fuel margin</small><b class="num">$1,164</b></div>
+          </div>
+          <div class="card">
+            <div class="card-h"><span style="color:var(--ink);font-weight:600" data-i18n="f0">Findings</span><span data-i18n="f00">3 need action</span></div>
+            <div class="find"><span class="sev h" data-i18n="sh">High</span><span data-i18n="f1">Invoice #619 billed above agreed price</span><b class="num">$137</b></div>
+            <div class="find"><span class="sev h" data-i18n="sh">High</span><span data-i18n="f2">Drawer opened with no sale</span><b class="num">86×</b></div>
+            <div class="find"><span class="sev m" data-i18n="sm">Medium</span><span data-i18n="f3">Invoices not entered, 3 over 5 days</span><b class="num">$5,476</b></div>
+            <div class="find"><span class="sev m" data-i18n="sm">Medium</span><span data-i18n="f4">Voided transactions</span><b class="num">$116</b></div>
+            <div class="find"><span class="sev l" data-i18n="sl">OK</span><span data-i18n="f5">Fuel margin within contract</span><b class="num">—</b></div>
+          </div>
+        </div>
+      </div>
+      <div class="phone" aria-label="Example WhatsApp message to the owner">
+        <div class="wa-h"><svg width="22" height="22" viewBox="0 0 32 32"><rect width="32" height="32" rx="16" fill="#0B1F33"/><path d="M11 22V10h5.6a4.4 4.4 0 0 1 0 8.8H14" stroke="#F5A623" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>MarginPump</div>
+        <div class="bub">
+          <p class="t" data-i18n="w0">Station 1 · Sat Dec 12</p>
+          <p class="r" data-i18n="w1">1. Invoice $137 above agreed price. Ask for a credit note.</p>
+          <p class="r" data-i18n="w2">2. Drawer opened 86 times with no sale. Check by cashier.</p>
+          <p data-i18n="w3">3. 13 invoices not entered ($5,476).</p>
+          <time>6:31</time>
+        </div>
+        <div class="att"><i>PDF</i><span data-i18n="w4">Daily review · 2 stations</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<main>
+  <section>
+    <div class="wrap">
+      <div class="sec-h">
+        <h2 data-i18n="s_h">Four places margin disappears</h2>
+        <p data-i18n="s_p">We check all of them, every night, for every station you own.</p>
+      </div>
+      <div class="feats">
+        <div class="feat">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0B1F33" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="9" rx="1.5"/><path d="M6 11V5h12v6M9 15h6"/></svg>
+          <h3 data-i18n="a1">Cash drawer</h3><p data-i18n="a1p">No-sales, voids and refunds by cashier and shift.</p>
+        </div>
+        <div class="feat">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0B1F33" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h5"/></svg>
+          <h3 data-i18n="a2">Supplier invoices</h3><p data-i18n="a2p">Every line against the price you agreed.</p>
+        </div>
+        <div class="feat">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0B1F33" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h14M8 8h4"/><path d="M15 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V8l-3-3"/></svg>
+          <h3 data-i18n="a3">Fuel contract</h3><p data-i18n="a3p">Margin over rack, freight, rebates and prompt-pay terms.</p>
+        </div>
+        <div class="feat">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#0B1F33" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7M12 11v10"/></svg>
+          <h3 data-i18n="a4">Inventory</h3><p data-i18n="a4p">Dead stock, items without cost and waste.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" style="padding-top:0">
+    <div class="wrap">
+      <div class="sec-h">
+        <h2 data-i18n="h_h">How we start</h2>
+        <p data-i18n="h_p">Each step is small. You decide whether to take the next one.</p>
+      </div>
+      <ol class="steps">
+        <li><h3 data-i18n="h1t">Send us one day of reports</h3><p data-i18n="h1p">The end-of-day reports from your back office, by email. No access, no passwords.</p><em data-i18n="h1e">Reply within 24 hours</em></li>
+        <li><h3 data-i18n="h2t">Get your diagnosis</h3><p data-i18n="h2p">With three months of reports we size every opportunity at your station, in dollars.</p><em data-i18n="h2e">Free</em></li>
+        <li><h3 data-i18n="h3t">Daily audit, if you want it</h3><p data-i18n="h3p">Your reports arrive automatically and you get the review every morning.</p><em data-i18n="h3e">Read-only, cancel any time</em></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="pilot" id="results">
+    <div class="wrap pilot-g">
+      <div>
+        <h2 data-i18n="p_h">What the first diagnosis found</h2>
+        <p style="color:var(--ink-2);font-size:17.5px;margin:0" data-i18n="p_p">Two branded stations in Miami, before any change was made.</p>
+        <div class="big num" data-c="total">$11,282</div>
+        <div class="big-l" data-i18n="p_l">per month in measurable opportunities</div>
+      </div>
+      <div>
+        <div class="rows" id="rows">
+          <div class="row"><span data-i18n="r1">Average ticket at the weaker store</span><b class="num">$4,724</b><div class="bar"><span style="width:100%"></span></div></div>
+          <div class="row"><span data-i18n="r2">Brand rebate not being collected</span><b class="num">$3,864</b><div class="bar"><span style="width:81.8%"></span></div></div>
+          <div class="row"><span data-i18n="r3">Shelf prices not aligned</span><b class="num">$1,355</b><div class="bar"><span style="width:28.7%"></span></div></div>
+          <div class="row"><span data-i18n="r4">Deli waste</span><b class="num">$789</b><div class="bar"><span style="width:16.7%"></span></div></div>
+          <div class="row"><span data-i18n="r5">Vendor overcharges</span><b class="num">$550</b><div class="bar"><span style="width:11.6%"></span></div></div>
+        </div>
+        <p class="note"><span data-i18n="p_n">Estimates from 2026 back-office data. Confirmed only when measured after each change.</span> <span data-i18n="upd">Updated</span> <span data-c="fecha">Dec 13, 2026</span>.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="estimate">
+    <div class="wrap">
+      <div class="sec-h">
+        <h2 data-i18n="e_h">Estimate your stations</h2>
+        <p data-i18n="e_p">Based on what we found in the pilot. Your exact number comes from the diagnosis.</p>
+      </div>
+      <div class="calc">
+        <div class="calc-in">
+          <div class="field"><label for="st"><span data-i18n="e1">Stations</span><output id="sto" class="num">3</output></label><input id="st" type="range" min="1" max="50" value="3"></div>
+          <div class="field"><label for="ss"><span data-i18n="e2">Store sales per station, monthly</span><output id="sso" class="num">$120k</output></label><input id="ss" type="range" min="40" max="400" step="10" value="120"></div>
+          <p data-i18n="e3">Range uses 2% to 4% of store sales. Fuel findings are additional.</p>
+        </div>
+        <div class="calc-out" aria-live="polite">
+          <small data-i18n="e4">Estimated opportunity per month</small>
+          <div class="v num" id="range">$7k – $14k</div>
+          <div class="y num" id="yr">$86k – $173k per year</div>
+          <a class="btn" href="#contact" data-i18n="e5">Get my exact number</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="distributors" style="padding-top:0">
+    <div class="wrap">
+      <div class="dist">
+        <div>
+          <h2 data-i18n="d_h">For fuel distributors</h2>
+          <p data-i18n="d_p">Offer your dealers a daily audit of their stores. Better-run stations pay on time, buy more fuel and stay with you longer.</p>
+          <a class="btn" href="mailto:isaac@marginpump.com?subject=Distributor%20partnership" data-i18n="d_c">Talk about a partnership</a>
+        </div>
+        <ul>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F5A623" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="d1">A value-added service for your dealer network</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F5A623" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="d2">Dealers onboard in one call, nothing to install</span></li>
+          <li><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F5A623" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="d3">Each dealer's data stays with that dealer</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta" id="contact" style="border-top:1px solid var(--line)">
+    <div class="wrap">
+      <h2 data-i18n="z_h">Start with a free diagnosis</h2>
+      <p data-i18n="z_p">Send one day of reports to isaac@marginpump.com. We reply within 24 hours, in English or Spanish.</p>
+      <div class="ctas">
+        <a class="btn btn-primary" href="mailto:isaac@marginpump.com?subject=Free%20station%20diagnosis&body=Station%20name%3A%0ACity%3A%0ANumber%20of%20stations%3A%0ABack-office%20system%3A" data-i18n="z1">Request a diagnosis</a>
+        <a class="btn btn-secondary" href="mailto:isaac@marginpump.com">isaac@marginpump.com</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 MarginPump · <span data-i18n="ft">Works with CStoreOffice</span></span>
+    <span class="links"><button type="button" data-open="privacy" data-i18n="pv">Privacy</button><button type="button" data-open="terms" data-i18n="tm">Terms</button><a href="mailto:isaac@marginpump.com">isaac@marginpump.com</a></span>
+  </div>
+</footer>
+
+<dialog id="privacy"><div class="dlg">
+  <h3>Privacy</h3><p style="color:var(--ink-3);font-size:13.5px">Last updated December 13, 2026</p>
+  <h4>What we collect</h4><p>The reports, invoices and contract terms you choose to send us or give us read-only access to, and the contact details you give us.</p>
+  <h4>How we use it</h4><p>Only to review your stations and send you the results. We never sell your data, never show it to another station owner, and never use it to set anyone else's prices.</p>
+  <h4>Who can see it</h4><p>You and the people you authorize. We use established cloud providers to store it, encrypted.</p>
+  <h4>Deleting it</h4><p>Write to isaac@marginpump.com and we delete your data within 30 days.</p>
+  <button class="btn btn-primary" type="button" data-close>Close</button>
+</div></dialog>
+<dialog id="terms"><div class="dlg">
+  <h3>Terms</h3><p style="color:var(--ink-3);font-size:13.5px">Last updated December 13, 2026</p>
+  <h4>The service</h4><p>MarginPump reviews business data you provide and reports findings and estimates. Decisions about your business remain yours.</p>
+  <h4>Read-only</h4><p>We do not change prices, inventory, orders or settings in your systems.</p>
+  <h4>Estimates</h4><p>Opportunity figures are estimates based on your data and are confirmed only after a change is measured.</p>
+  <h4>Ending</h4><p>You can stop the service at any time by writing to isaac@marginpump.com.</p>
+  <button class="btn btn-primary" type="button" data-close>Close</button>
+</div></dialog>
+
+<script>
+const ES={n1:"Cómo funciona",n5:"Distribuidores",pv:"Privacidad",tm:"Términos",n2:"Resultados",n3:"Estimado",n4:"Pide un diagnóstico",pill:"Operando en dos estaciones de marca en Miami",
+h1:"Dos estaciones. <span><b data-c=\"total\" style=\"font-weight:inherit\">$11,282</b> al mes</span> en margen que nadie estaba viendo.",lede:"MarginPump audita cada noche tu caja, facturas de proveedores, contrato de combustible e inventario. A las 6:30&nbsp;am te llega por WhatsApp qué corregir.",ss:"Empieza sin darnos acceso a nada: mándanos los reportes de un día y te contestamos en 24 horas.",w0:"Estación 1 · sáb 12 dic",w1:"1. Factura $137 arriba del precio acordado. Pedir nota de crédito.",w2:"2. Cajón abierto 86 veces sin venta. Revisar por cajero.",w3:"3. 13 facturas sin capturar ($5,476).",w4:"Revisión diaria · 2 estaciones",h_h:"Cómo empezamos",h_p:"Cada paso es chico. Tú decides si das el siguiente.",h1t:"Mándanos los reportes de un día",h1p:"Los reportes de cierre de tu sistema, por correo. Sin acceso ni contraseñas.",h1e:"Respuesta en 24 horas",h2t:"Recibe tu diagnóstico",h2p:"Con tres meses de reportes medimos en dólares cada oportunidad de tu estación.",h2e:"Gratis",h3t:"Auditoría diaria, si la quieres",h3p:"Tus reportes llegan solos y recibes la revisión cada mañana.",h3e:"Solo lectura, cancelas cuando quieras",d_h:"Para distribuidores de combustible",d_p:"Ofrece a tus estaciones una auditoría diaria de sus tiendas. Las estaciones bien manejadas pagan a tiempo, compran más combustible y se quedan contigo.",d_c:"Hablemos de una alianza",d1:"Un servicio de valor para tu red de estaciones",d2:"Cada estación se da de alta en una llamada, sin instalar nada",d3:"Los datos de cada estación son solo de esa estación",
+c1:"Pide un diagnóstico gratis",c2:"Ver lo que encontramos",sd0:"Estaciones",sd1:"Vistas",sd2:"Revisión diaria",sd3:"Proveedores",sd4:"Contrato de combustible",sd5:"Inventario",
+m0:"Revisión diaria · Estación 1",m1:"sáb 12 dic",k1:"Venta tienda",k2:"Clientes",k3:"Galones",k4:"Margen combustible",
+f0:"Hallazgos",f00:"3 requieren acción",sh:"Alto",sm:"Medio",sl:"OK",f1:"Factura #619 arriba del precio acordado",f2:"Cajón abierto sin venta",f3:"Facturas sin capturar, 3 con más de 5 días",f4:"Transacciones canceladas",f5:"Margen de combustible dentro de contrato",
+g0:"Venta de tienda, 30 días",g00:"ilustrativo",g1:"Venta diaria",g2:"Promedio 90 días",
+s_h:"Cuatro lugares donde se pierde el margen",s_p:"Los revisamos todos, cada noche, en cada estación que tengas.",
+a1:"Caja",a1p:"Aperturas sin venta, cancelaciones y devoluciones por cajero y turno.",a2:"Facturas de proveedores",a2p:"Cada renglón contra el precio acordado.",
+a3:"Contrato de combustible",a3p:"Margen sobre rack, flete, rebates y pronto pago.",a4:"Inventario",a4p:"Inventario parado, artículos sin costo y merma.",
+p_h:"Lo que encontró el primer diagnóstico",p_p:"Dos estaciones de marca en Miami, antes de hacer cualquier cambio.",p_l:"al mes en oportunidades medibles",
+r1:"Ticket promedio de la tienda más débil",r2:"Rebate de la marca sin cobrar",r3:"Precios de anaquel sin alinear",r4:"Merma del deli",r5:"Sobreprecios de proveedores",
+upd:"Actualizado",p_n:"Estimaciones con datos del sistema de 2026. Se confirman solo al medir cada cambio.",
+e_h:"Estima tus estaciones",e_p:"Con base en lo que encontramos en el piloto. Tu número exacto sale del diagnóstico.",e1:"Estaciones",e2:"Venta de tienda por estación, al mes",
+e3:"El rango usa 2% a 4% de la venta de tienda. Lo del combustible va aparte.",e4:"Oportunidad estimada al mes",e5:"Conocer mi número exacto",
+z_h:"Empieza con un diagnóstico gratis",z_p:"Manda los reportes de un día a isaac@marginpump.com. Te contestamos en 24 horas, en español o inglés.",z1:"Pedir diagnóstico",ft:"Funciona con CStoreOffice"};
+const EN={};document.querySelectorAll('[data-i18n]').forEach(e=>{if(!(e.dataset.i18n in EN))EN[e.dataset.i18n]=e.innerHTML});
+let lang='en';const lb=document.getElementById('lang');
+function setLang(l){lang=l;const d=l==='es'?ES:EN;document.querySelectorAll('[data-i18n]').forEach(e=>{const v=d[e.dataset.i18n];if(v)e.innerHTML=v});
+ document.documentElement.lang=l;lb.textContent=l==='es'?'English':'Español';try{localStorage.setItem('mp-lang',l)}catch(e){};calc();applyCifras()}
+lb.onclick=()=>setLang(lang==='es'?'en':'es');
+
+
+/* ---------- live figures from cifras.json ---------- */
+let CIFRAS=null;
+function money(v){return '$'+Math.round(v).toLocaleString('en-US')}
+function fecha(iso){const d=new Date(iso+'T12:00:00');return d.toLocaleDateString(lang==='es'?'es-MX':'en-US',{year:'numeric',month:'short',day:'numeric'})}
+function applyCifras(){if(!CIFRAS)return;const tot=CIFRAS.desglose.reduce((a,r)=>a+r.valor,0);
+ document.querySelectorAll('[data-c="total"]').forEach(e=>e.textContent=money(tot));
+ document.querySelectorAll('[data-c="fecha"]').forEach(e=>e.textContent=fecha(CIFRAS.actualizado));
+ const mx=Math.max(...CIFRAS.desglose.map(r=>r.valor));
+ document.getElementById('rows').innerHTML=CIFRAS.desglose.slice().sort((a,b)=>b.valor-a.valor).map(r=>
+  `<div class="row"><span>${lang==='es'?r.es:r.en}</span><b class="num">${money(r.valor)}</b><div class="bar"><span style="width:${(r.valor/mx*100).toFixed(1)}%"></span></div></div>`).join('')}
+fetch('cifras.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{if(j&&Array.isArray(j.desglose)){CIFRAS=j;applyCifras()}}).catch(()=>{});
+document.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>document.getElementById(b.dataset.open).showModal());
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('dialog').forEach(d=>d.onclick=e=>{if(e.target===d)d.close()});
+const st=document.getElementById('st'),ss=document.getElementById('ss');
+function k(v){return v>=1e6?'$'+(v/1e6).toFixed(1).replace('.0','')+'M':'$'+Math.round(v/1000)+'k'}
+function calc(){const n=+st.value,s=+ss.value*1000;document.getElementById('sto').textContent=n;document.getElementById('sso').textContent='$'+ss.value+'k';
+ const lo=n*s*.02,hi=n*s*.04;document.getElementById('range').textContent=k(lo)+' – '+k(hi);
+ document.getElementById('yr').textContent=k(lo*12)+' – '+k(hi*12)+(lang==='es'?' al año':' per year')}
+st.oninput=ss.oninput=calc;
+try{const sv=localStorage.getItem('mp-lang');if(sv)setLang(sv);else if((navigator.language||'').toLowerCase().startsWith('es'))setLang('es');else calc()}catch(e){calc()}
+</script>
+</body>
+</html>
